@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โยนงานเลยลูกพี่</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=Inter:wght@400;500;600&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #16202B;
+    --paper: #F3ECDD;
+    --brass: #C98A3E;
+    --brass-dark: #A96E2A;
+    --slate: #8FA0AF;
+    --sage: #6E9B7D;
+    --rust: #C4694F;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(201,138,62,0.10), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(110,155,125,0.08), transparent 45%),
+      var(--ink);
+    font-family:'Inter', sans-serif;
+    color: var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    padding: 32px 16px;
+  }
+  .stage{ width:100%; max-width:480px; }
+  .brand{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom: 22px; padding: 0 4px; }
+  .brand h1{ font-family:'Zilla Slab', serif; font-weight:700; font-size: 28px; letter-spacing: 0.5px; margin:0; }
+  .brand h1 span{ color: var(--brass); }
+  .brand .tag{ font-size: 12px; color: var(--slate); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .card{
+    background: var(--paper); color: var(--ink); border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35), 0 2px 0 rgba(0,0,0,0.06) inset;
+    overflow:hidden; position:relative;
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:6px;
+    background: repeating-linear-gradient(90deg, var(--brass) 0 14px, transparent 14px 22px);
+    opacity:0.55;
+  }
+  .tabs{ display:flex; border-bottom: 1px solid rgba(0,0,0,0.08); margin-top: 6px; }
+  .tab{
+    flex:1; text-align:center; padding: 18px 12px 14px;
+    font-family:'Zilla Slab', serif; font-weight:600; font-size: 16px; letter-spacing: 0.02em;
+    color: rgba(22,32,43,0.4); cursor:pointer; background:none; border:none; position:relative;
+  }
+  .tab.active{ color: var(--ink); }
+  .tab.active::after{
+    content:""; position:absolute; left: 24%; right:24%; bottom:-1px; height:3px;
+    background: var(--brass); border-radius: 2px 2px 0 0;
+  }
+  .panel{ padding: 28px 26px 30px; }
+  .panel.hidden{ display:none; }
+
+  .dropzone{
+    border: 2px dashed rgba(22,32,43,0.22); border-radius: 10px; padding: 34px 18px;
+    text-align:center; cursor:pointer; transition: border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{ border-color: var(--brass); background: rgba(201,138,62,0.06); }
+  .dropzone svg{ opacity:0.55; margin-bottom:10px; }
+  .dropzone .primary{ font-weight:600; font-size:15px; }
+  .dropzone .secondary{ font-size:12.5px; color:#6b7280; margin-top:4px; }
+  input[type=file]{ display:none; }
+
+  .file-picked{
+    display:flex; align-items:center; gap: 12px;
+    border: 1px solid rgba(22,32,43,0.14); border-radius: 10px; padding: 14px 16px; margin-top: 4px;
+  }
+  .file-picked .icon{
+    width:38px; height:38px; border-radius:8px; background: var(--ink); color: var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Zilla Slab',serif; font-weight:700; font-size:12px; flex-shrink:0;
+  }
+  .file-picked .meta{ flex:1; min-width:0; }
+  .file-picked .name{ font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .file-picked .size{ font-size:12px; color:#6b7280; }
+  .file-picked button{ background:none; border:none; color:#9ca3af; cursor:pointer; font-size:13px; text-decoration:underline; }
+
+  .btn{
+    width:100%; margin-top: 18px; padding: 14px 16px; border:none; border-radius: 9px;
+    background: var(--ink); color: var(--paper); font-family:'Inter', sans-serif;
+    font-weight:600; font-size: 14.5px; cursor:pointer; transition: transform .1s ease, background .15s ease;
+  }
+  .btn:hover:not(:disabled){ background:#0f171f; }
+  .btn:active:not(:disabled){ transform: scale(0.98); }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; }
+  .btn.brass{ background: var(--brass); color:#211505; }
+  .btn.brass:hover:not(:disabled){ background: var(--brass-dark); }
+
+  .hint{ font-size: 12px; color:#8b93a0; margin-top:10px; text-align:center; line-height:1.5; }
+
+  .progress-wrap{ margin-top: 16px; }
+  .progress-bar{ height: 8px; border-radius: 5px; background: rgba(22,32,43,0.1); overflow:hidden; }
+  .progress-bar > div{ height:100%; background: var(--brass); width:0%; transition: width .12s linear; }
+  .progress-label{ font-size:12px; color:#6b7280; margin-top:6px; text-align:center; }
+
+  .reveal{ text-align:center; padding-top: 4px; }
+  .reveal .label{ font-size:12.5px; color:#6b7280; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px; }
+  .tumblers{ display:flex; justify-content:center; gap:7px; margin-bottom: 8px; }
+  .tumbler{
+    width: 42px; height: 56px; background: var(--ink); border-radius: 7px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Zilla Slab', serif; font-weight:700; font-size: 26px; color: var(--paper);
+    box-shadow: 0 3px 0 rgba(0,0,0,0.25) inset, 0 4px 8px rgba(0,0,0,0.15);
+    opacity:0; transform: translateY(6px) rotateX(60deg); animation: drop-in .38s ease forwards;
+  }
+  @keyframes drop-in{ to{ opacity:1; transform:none; } }
+  .reveal .filename{ font-size:13px; color:#6b7280; margin-top:14px; }
+  .reveal .expiry{ font-size:11.5px; color:#9ca3af; margin-top:4px; }
+  .reveal .copy{
+    margin-top: 14px; display:inline-flex; align-items:center; gap:6px;
+    background:none; border:1px solid rgba(22,32,43,0.2); padding: 8px 14px; border-radius: 20px;
+    font-size:13px; font-weight:600; color: var(--ink); cursor:pointer;
+  }
+  .reveal .copy:hover{ border-color: var(--brass); color: var(--brass-dark); }
+
+  .code-input{ display:flex; justify-content:center; gap:8px; margin: 6px 0 4px; }
+  .code-input input{
+    width: 42px; height: 54px; text-align:center; font-family:'Roboto Mono', monospace;
+    font-size: 22px; font-weight:500; border: 1.5px solid rgba(22,32,43,0.2);
+    border-radius: 8px; background: #fff; color: var(--ink);
+  }
+  .code-input input:focus{ outline:none; border-color: var(--brass); }
+
+  .status{ margin-top: 14px; font-size: 13.5px; text-align:center; padding: 10px 12px; border-radius: 8px; }
+  .status.error{ background: rgba(196,105,79,0.12); color: var(--rust); }
+  .status.ok{ background: rgba(110,155,125,0.14); color: #3f6b50; }
+
+  .result{
+    margin-top: 18px; border: 1px solid rgba(22,32,43,0.14); border-radius: 10px; padding: 16px;
+    display:flex; align-items:center; gap: 12px;
+  }
+  .result .icon{
+    width:40px; height:40px; border-radius:8px; background: var(--sage); color:#fff;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .result .meta{ flex:1; min-width:0; }
+  .result .name{ font-weight:600; font-size:14px; }
+  .result .size{ font-size:12px; color:#6b7280; }
+
+  .spinner{
+    width:16px; height:16px; border: 2px solid rgba(255,255,255,0.35); border-top-color: currentColor;
+    border-radius:50%; display:inline-block; animation: spin .7s linear infinite; vertical-align: -3px; margin-right:8px;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+
+  .footnote{ text-align:center; font-size:11.5px; color: rgba(243,236,221,0.4); margin-top: 18px; line-height:1.6; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="brand">
+    <h1>โยนงาน<span>เลยลูกพี่!!!</span></h1>
+    <div class="tag">อย่าลืมบอกเลข 6 หลักให้ผู้รับไฟล์ด้วยนะ</div>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" data-tab="send">ส่งไฟล์</button>
+      <button class="tab" data-tab="receive">รับไฟล์</button>
+    </div>
+
+    <!-- SEND PANEL -->
+    <div class="panel" id="panel-send">
+      <div id="send-step-pick">
+        <div class="dropzone" id="dropzone">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#16202B" stroke-width="1.6"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <div class="primary">ลากไฟล์ที่ลูกพี่จะส่งมาตรงนี้เลย!!,หรือคลิกเลือกไฟล์ตรงนี้!</div>
+          <div class="secondary" id="limit-label">ขนาดไฟล์ที่จะส่งต้องไม่เกิน 500 MB</div>
+        </div>
+        <input type="file" id="file-input">
+        <div id="file-picked-wrap"></div>
+        <div class="progress-wrap" id="progress-wrap" style="display:none;">
+          <div class="progress-bar"><div id="progress-fill"></div></div>
+          <div class="progress-label" id="progress-label">Uploading...</div>
+        </div>
+        <button class="btn brass" id="send-btn" disabled>ส่ง ไฟล์</button>
+        <div class="hint">Anyone with the 6-digit code can collect this file once. After that, it's gone.</div>
+      </div>
+      <div id="send-step-code" style="display:none;"></div>
+    </div>
+
+    <!-- RECEIVE PANEL -->
+    <div class="panel hidden" id="panel-receive">
+      <div style="text-align:center; font-size:12.5px; color:#6b7280; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:14px;">ใส่เลข 6 หลักที่ได้รับมา</div>
+      <div class="code-input" id="code-input">
+        <input maxlength="1" inputmode="numeric" data-i="0">
+        <input maxlength="1" inputmode="numeric" data-i="1">
+        <input maxlength="1" inputmode="numeric" data-i="2">
+        <input maxlength="1" inputmode="numeric" data-i="3">
+        <input maxlength="1" inputmode="numeric" data-i="4">
+        <input maxlength="1" inputmode="numeric" data-i="5">
+      </div>
+      <button class="btn" id="receive-btn">รับไฟล์ที่ส่งมา</button>
+      <div id="receive-status"></div>
+      <div id="receive-result"></div>
+      <div class="hint">A code only works once. If someone already collected it, ask the sender for a new one.</div>
+    </div>
+  </div>
+
+  <div class="footnote">Files are held on the server only until picked up (or for a limited time), then deleted.</div>
+</div>
+
+<script>
+function bytesToLabel(n){
+  if(n < 1024) return n + ' B';
+  if(n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  return (n/(1024*1024)).toFixed(2) + ' MB';
+}
+function extLabel(name){
+  const m = name.match(/\.([a-zA-Z0-9]+)$/);
+  return m ? m[1].slice(0,4).toUpperCase() : 'FILE';
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const which = tab.dataset.tab;
+    document.getElementById('panel-send').classList.toggle('hidden', which!=='send');
+    document.getElementById('panel-receive').classList.toggle('hidden', which!=='receive');
+  });
+});
+
+/* ---------- Send flow ---------- */
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('file-input');
+const pickedWrap = document.getElementById('file-picked-wrap');
+const sendBtn = document.getElementById('send-btn');
+const progressWrap = document.getElementById('progress-wrap');
+const progressFill = document.getElementById('progress-fill');
+const progressLabel = document.getElementById('progress-label');
+let chosenFile = null;
+
+dropzone.addEventListener('click', ()=> fileInput.click());
+['dragover','dragenter'].forEach(evt=>{
+  dropzone.addEventListener(evt, e=>{ e.preventDefault(); dropzone.classList.add('drag'); });
+});
+['dragleave','drop'].forEach(evt=>{
+  dropzone.addEventListener(evt, e=>{ e.preventDefault(); dropzone.classList.remove('drag'); });
+});
+dropzone.addEventListener('drop', e=>{
+  if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e=>{
+  if(e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+function handleFile(file){
+  chosenFile = file;
+  sendBtn.disabled = false;
+  pickedWrap.innerHTML = `
+    <div class="file-picked">
+      <div class="icon">${extLabel(file.name)}</div>
+      <div class="meta">
+        <div class="name">${escapeHtml(file.name)}</div>
+        <div class="size">${bytesToLabel(file.size)}</div>
+      </div>
+      <button id="clear-file">เอาออก</button>
+    </div>`;
+  document.getElementById('clear-file').addEventListener('click', ()=>{
+    chosenFile = null;
+    fileInput.value = '';
+    pickedWrap.innerHTML = '';
+    sendBtn.disabled = true;
+  });
+}
+
+function uploadWithProgress(file){
+  return new Promise((resolve, reject)=>{
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/parcels');
+    xhr.upload.addEventListener('progress', e=>{
+      if(e.lengthComputable){
+        const pct = Math.round((e.loaded / e.total) * 100);
+        progressFill.style.width = pct + '%';
+        progressLabel.textContent = pct < 100 ? `Uploading... ${pct}%` : 'Finishing up...';
+      }
+    });
+    xhr.onload = ()=>{
+      let body;
+      try{ body = JSON.parse(xhr.responseText); }catch(_){ body = null; }
+      if(xhr.status >= 200 && xhr.status < 300 && body){
+        resolve(body);
+      }else{
+        reject(new Error((body && body.error) || `Upload failed (status ${xhr.status})`));
+      }
+    };
+    xhr.onerror = ()=> reject(new Error('ระบบมีปัญหา ไม่สามารถส่งไฟล์ได้'));
+    const formData = new FormData();
+    formData.append('file', file);
+    xhr.send(formData);
+  });
+}
+
+sendBtn.addEventListener('click', async ()=>{
+  if(!chosenFile) return;
+  sendBtn.disabled = true;
+  sendBtn.textContent = 'Sending...';
+  progressWrap.style.display = 'block';
+  progressFill.style.width = '0%';
+  progressLabel.textContent = 'Uploading... 0%';
+  try{
+    const result = await uploadWithProgress(chosenFile);
+    showCode(result.code, chosenFile.name, result.expiresInHours);
+  }catch(err){
+    pickedWrap.insertAdjacentHTML('beforeend', `<div class="status error" style="margin-top:10px;">${escapeHtml(err.message || String(err))}</div>`);
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'ส่งไฟล์';
+    progressWrap.style.display = 'none';
+  }
+});
+
+function showCode(code, filename, expiresInHours){
+  document.getElementById('send-step-pick').style.display = 'none';
+  const codeStep = document.getElementById('send-step-code');
+  codeStep.style.display = 'block';
+  const digits = code.split('').map((d,i)=>`<div class="tumbler" style="animation-delay:${i*0.06}s">${d}</div>`).join('');
+  codeStep.innerHTML = `
+    <div class="reveal">
+      <div class="label">Pickup code</div>
+      <div class="tumblers">${digits}</div>
+      <div class="filename">for ${escapeHtml(filename)}</div>
+      ${expiresInHours ? `<div class="expiry">Expires in ${expiresInHours}h if nobody collects it</div>` : ''}
+      <button class="copy" id="copy-code">Copy code</button>
+    </div>
+    <button class="btn" id="send-another" style="margin-top:22px;">Send another file</button>
+  `;
+  document.getElementById('copy-code').addEventListener('click', async (e)=>{
+    try{
+      await navigator.clipboard.writeText(code);
+      e.target.textContent = 'Copied';
+      setTimeout(()=> e.target.textContent = 'Copy code', 1500);
+    }catch(_){
+      e.target.textContent = code;
+    }
+  });
+  document.getElementById('send-another').addEventListener('click', ()=>{
+    chosenFile = null;
+    fileInput.value = '';
+    pickedWrap.innerHTML = '';
+    sendBtn.disabled = true;
+    sendBtn.textContent = 'Get a pickup code';
+    progressWrap.style.display = 'none';
+    document.getElementById('send-step-pick').style.display = 'block';
+    codeStep.style.display = 'none';
+  });
+}
+
+/* ---------- Receive flow ---------- */
+const codeBoxes = Array.from(document.querySelectorAll('#code-input input'));
+codeBoxes.forEach((box, i)=>{
+  box.addEventListener('input', ()=>{
+    box.value = box.value.replace(/[^0-9]/g,'');
+    if(box.value && i < codeBoxes.length-1) codeBoxes[i+1].focus();
+  });
+  box.addEventListener('keydown', e=>{
+    if(e.key === 'Backspace' && !box.value && i>0) codeBoxes[i-1].focus();
+  });
+  box.addEventListener('paste', e=>{
+    const text = (e.clipboardData.getData('text')||'').replace(/[^0-9]/g,'').slice(0,6);
+    if(text.length){
+      e.preventDefault();
+      text.split('').forEach((ch, idx)=>{ if(codeBoxes[idx]) codeBoxes[idx].value = ch; });
+      codeBoxes[Math.min(text.length, codeBoxes.length)-1].focus();
+    }
+  });
+});
+
+const receiveBtn = document.getElementById('receive-btn');
+const receiveStatus = document.getElementById('receive-status');
+const receiveResult = document.getElementById('receive-result');
+
+receiveBtn.addEventListener('click', async ()=>{
+  const code = codeBoxes.map(b=>b.value).join('');
+  receiveStatus.innerHTML = '';
+  receiveResult.innerHTML = '';
+  if(code.length !== 6){
+    receiveStatus.innerHTML = `<div class="status error">Enter all 6 digits of the code.</div>`;
+    return;
+  }
+  receiveBtn.disabled = true;
+  receiveBtn.innerHTML = `<span class="spinner"></span>Looking it up...`;
+  try{
+    const res = await fetch(`/api/parcels/${code}`);
+    const body = await res.json();
+    if(!res.ok){
+      receiveStatus.innerHTML = `<div class="status error">${escapeHtml(body.error || 'No parcel found for that code.')}</div>`;
+      return;
+    }
+    receiveStatus.innerHTML = `<div class="status ok">Found it. Ready to download.</div>`;
+    receiveResult.innerHTML = `
+      <div class="result">
+        <div class="icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        </div>
+        <div class="meta">
+          <div class="name">${escapeHtml(body.name)}</div>
+          <div class="size">${bytesToLabel(body.size || 0)}</div>
+        </div>
+        <a class="btn" style="width:auto; margin:0; padding:10px 16px; text-decoration:none; display:inline-block;" href="/api/parcels/${code}/download">Download</a>
+      </div>
+    `;
+  }catch(err){
+    receiveStatus.innerHTML = `<div class="status error">รหัสไม่ถูกต้อง กรุณากรอกอีกครั้ง: ${escapeHtml(err.message || String(err))}</div>`;
+  }finally{
+    receiveBtn.disabled = false;
+    receiveBtn.innerHTML = 'รับไฟล์ที่ส่งมา';
+  }
+});
+</script>
+</body>
+</html>
